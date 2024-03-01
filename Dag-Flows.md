@@ -11,15 +11,30 @@ main: on_failure
 
 ```mermaid
 sequenceDiagram
-    participant must
+    actor must
     participant main
     participant on_failure
     participant run
     must->>main: user triggers main target
+    activate main
     main->>on_failure: dependency executed
-    on_failure->>run: dependency executed
-    run-->>on_failure: exit(0) 
-    on_failure-->>main: skip due to !(up_to_date)
-    main-->>main: echo "successfully ran"
+    
+
+    alt run has clean exit
+       activate run
+       run-->>on_failure: exit(0) 
+       deactivate run
+       deactivate on_failure
+       on_failure-->>main: skip due to !(up_to_date)
+    else
+       activate run
+       run-->>on_failure: exit(2)
+       deactivate run
+       on_failure-->on_failure: pip install
+       on_failure-->>main: exit(0)
+       deactivate on_failure
+    end
+    main-->main: echo "successfully ran"
+    deactivate main
     main-->>must: exit(0)
 ```
