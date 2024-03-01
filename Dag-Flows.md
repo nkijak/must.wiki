@@ -21,12 +21,16 @@ sequenceDiagram
     
 
     alt run has clean exit
+activate on_failure
+    on_failure->>run: dependency executed
        activate run
        run-->>on_failure: exit(0) 
        deactivate run
        deactivate on_failure
        on_failure-->>main: skip due to !(up_to_date)
-    else
+    else run has failed
+activate on_failure
+    on_failure->>run: dependency executed
        activate run
        run-->>on_failure: exit(2)
        deactivate run
